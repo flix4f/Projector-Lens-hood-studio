@@ -1,0 +1,301 @@
+<!doctype html><html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projector Barn Doors Studio</title><style>
+:root{font-family:system-ui;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101925;color:#eaf1f9}header{padding:14px 18px;background:#18283b;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}a{color:#8bc6ff}main{display:grid;grid-template-columns:minmax(270px,350px) 1fr;min-height:calc(100vh - 66px)}aside{padding:15px;background:#172436;overflow:auto}label{display:block;margin:12px 0;font-size:13px;color:#cbd9e8}label span{display:flex;justify-content:space-between;gap:8px}input{width:100%;margin-top:5px}input[type=number]{padding:7px;background:#0d1827;color:white;border:1px solid #52657a;border-radius:5px}button{padding:9px 12px;background:#2479bd;color:white;border:0;border-radius:5px;cursor:pointer;margin:4px}#view{height:calc(100vh - 116px);min-height:380px;position:relative}canvas{display:block;width:100%;height:100%}#stats{position:absolute;right:10px;top:10px;background:#172638e8;border:1px solid #4c647b;padding:10px;border-radius:8px;font-size:12px;max-width:240px}footer{padding:12px;background:#18283b;font-size:12px;color:#cbd9e8}h1{font-size:20px;margin:0}h2{font-size:16px}p{font-size:13px;line-height:1.5;color:#cbd9e8}.actions{display:flex;flex-wrap:wrap}#err{color:#ffb7a8}@media(max-width:750px){main{display:flex;flex-direction:column}#view{height:50vh;min-height:320px;order:0}aside{order:1}main>section{order:0}#stats{font-size:11px}}
+
+/* Desktop: only the parameter pane scrolls; the 3D workspace stays visible. */
+@media (min-width:751px){
+ html,body{height:100%;overflow:hidden}
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+ header,footer{flex:none}
+ main{flex:1;min-height:0;height:auto;overflow:hidden}
+ aside{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+ main>section{min-height:0;overflow:hidden}
+ #view{height:100%;min-height:0}
+}
+/* Mobile keeps the stacked, vertically scrollable layout. */
+@media (max-width:750px){html,body{height:auto;overflow:auto}aside{overflow:visible}}
+</style></head><body><header><h1>Projector Barn Doors Studio <small style="font-size:12px">Prototype</small></h1><nav style="display:flex;gap:16px;align-items:center;font-size:13px"><a href="./index.html">← Home</a><a href="./lens_hood.html">Lens Hood Studio</a></nav></header><main><aside><h2>Mounting ring</h2><div id="fields"></div><p>Symmetric left and right flap angles. The split clamp and two side hinge positions follow the lens diameter.</p><div class="actions"><button id="ring">Download ring STL</button><button id="flap">Download flap STL (print 2)</button><button id="screws">Download 4 thumb screws STL</button></div><p id="err"></p><p><b>Assembly:</b> The ring and one flat-oriented flap STL export separately; print two identical flaps. Each hinge has two ring barrels closely spaced around the central flap barrel. The hinge barrel, curved root and flap plate are Boolean-unioned into one solid. The barrel sits above the collar and outside its inner diameter. The gussets now have explicit matching screw-bore cut-outs. Adjust the axial hinge gap independently from the screw-to-bore clearance. Clamp ears now include an M3 through-bore, hex-nut pocket and screw-head recess. These remain simplified prototypes. Experimental helical threads and four printable thumb screws are included. Check thread fit with a test print. Check screw engagement, clamp fit, lens clearance, heat, and print orientation before fabrication.</p></aside><section><div id="view"><div id="stats">Loading viewer…</div></div></section></main><footer>Prototype design aid only. Verify STL dimensions, hinge strength, material temperature suitability and all mounting and secondary retention requirements, especially above audiences. <a href="./DISCLAIMER.md">Safety disclaimer</a> · <a href="./LICENSE">MIT license</a></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","three-bvh-csg":"https://esm.sh/three-bvh-csg@0.0.17?external=three","manifold-3d":"https://esm.sh/manifold-3d@3.1.1"}}</script><script type="module">
+import * as THREE from 'three';
+import {Brush, Evaluator, ADDITION} from 'three-bvh-csg';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {STLExporter} from 'three/addons/exporters/STLExporter.js';
+const specs=[['diameter','Lens diameter (mm)',154,100,300,1],['clearance','Diameter clearance (mm)',0.6,0,5,0.1],['wall','Ring wall thickness (mm)',4,2,12,0.5],['depth','Ring depth (mm)',25,10,65,1],['gap','Clamp split (mm)',3,1,8,0.5],['flapLength','Flap length (mm)',110,30,250,5],['hingeReach','Hinge-to-flap transition length (mm)',16,8,60,1],['rootWidth','Flap width at hinge (mm)',70,25,220,5],['outerWidth','Flap width at outer end (mm)',115,25,300,5],['cornerRadius','Flap outer corner radius (mm)',8,0,25,1],['thickness','Flap thickness (mm)',3,1.5,8,0.5],['bolt','Thumb screw nominal diameter (mm)',8,6,12,0.5],['ringBoreClearance','Ring hinge bore clearance, diametral (mm)',1.0,0.4,2.0,0.1],['screwClearance','Screw size reduction, diametral (mm)',0.4,0.1,1.0,0.05],['hingeGap','Hinge axial clearance per side (mm)',0.25,0.1,1.0,0.05],['angle','Flap opening angle (degrees)',0,0,150,1]];
+const values={};const fields=document.getElementById('fields');for(const [id,label,def,min,max,step] of specs){values[id]=def;const e=document.createElement('label');e.innerHTML=`<span><b>${label}</b><small>${min}–${max}</small></span><input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${def}" title="Allowed: ${min} to ${max}">`;fields.append(e);e.querySelector('input').addEventListener('change',ev=>{const v=Number(ev.target.value);values[id]=Math.min(max,Math.max(min,Number.isFinite(v)?v:def));ev.target.value=values[id];rebuild()})}
+const view=document.getElementById('view'), scene=new THREE.Scene();scene.background=new THREE.Color(0x101925);const camera=new THREE.PerspectiveCamera(42,1,1,2500);camera.position.set(320,260,330);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xffffff,0x35475e,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(180,220,240);scene.add(sun);scene.add(new THREE.GridHelper(500,20,0x37516b,0x27374b));const group=new THREE.Group();group.rotation.x=-Math.PI/2;scene.add(group);const matRing=new THREE.MeshStandardMaterial({color:0x8cacc3,metalness:.12,roughness:.55,side:THREE.DoubleSide});const matFlap=new THREE.MeshStandardMaterial({color:0x263f59,metalness:.08,roughness:.8,side:THREE.DoubleSide});const meshes={};
+function shapeMesh(shape,depth,material){const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:80,steps:1});g.computeVertexNormals();return new THREE.Mesh(g,material)}
+function annulus(ri,ro,z){const s=new THREE.Shape();s.absarc(0,0,ro,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,ri,0,Math.PI*2,true);s.holes.push(h);const m=shapeMesh(s,z,matRing);return m}
+function cylinderRing(outer,inner,length){const s=new THREE.Shape();s.absarc(0,0,outer,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,inner,0,Math.PI*2,true);s.holes.push(h);return shapeMesh(s,length,matRing)}
+// Z is the lens axis. The ring back is at local Z=0; the complete assembly is rotated onto the XZ ground plane.
+// Each side hinge has three coaxial barrels along Y: two ring barrels and one flap barrel.
+// Generate the flap and hinge as ONE solid using a Boolean union.
+// This replaces the two intersecting meshes from earlier versions.
+function fusedFlapGeometry(L,rw,ow,t,bore,R){
+ // Parametric smooth profile, no voxel or marching-cubes surface extraction.
+ // The hinge and broad curved web share the same continuous 2D outline.
+ const reach=Math.min(L*.65,values.hingeReach);
+ const shape=new THREE.Shape();
+ // XY sketch: X is flap extension, Y becomes vertical Z after rotation.
+ shape.moveTo(-R,0);
+ shape.absarc(0,0,R,Math.PI,0,true);
+ // From rightmost point, blend into top of the plate.
+ shape.bezierCurveTo(R+reach*.22,-R*.38,R+reach*.45,-R*.65,R+reach,-R+t);
+ shape.lineTo(R+L,-R+t);
+ shape.lineTo(R+L,-R);
+ // Continuous flat underside from the plate to the hinge's lowest tangent.
+ // This avoids the previous rising underside that required supports.
+ shape.lineTo(0,-R);
+ shape.absarc(0,0,R,-Math.PI/2,-Math.PI,true);
+ const hole=new THREE.Path();hole.absarc(0,0,bore,0,Math.PI*2,true);shape.holes.push(hole);
+ const web=new THREE.ExtrudeGeometry(shape,{depth:20,steps:80,bevelEnabled:false,curveSegments:128});
+ // Form a helical female thread in the inner cylindrical wall, not the end caps.
+ // The inner wall vertices have radial distance equal to the original bore radius.
+ // An enlarged crest radius is left inside the barrel; the screw uses a smaller mating profile.
+ const pos=web.getAttribute('position');
+ for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),z=pos.getY(i),ax=pos.getZ(i);
+   const r=Math.hypot(x,z);
+   if(Math.abs(r-bore)<0.015 && ax>0.001 && ax<19.999){
+     const theta=Math.atan2(z,x);
+     const phase=(theta-2*Math.PI*ax/1.25);
+     const tooth=Math.pow(Math.max(0,Math.cos(phase)),2);
+     const nr=bore+0.38*tooth;
+     pos.setXY(i,x*nr/r,z*nr/r);
+   }
+ }
+ pos.needsUpdate=true;web.computeVertexNormals();
+ // Central hinge is 20 mm long, centred at y=0; sketch vertical maps to Z.
+ web.rotateX(Math.PI/2);web.translate(0,10,0);
+ // Flared panel retains independent root and outer widths. This is a second
+ // closed surface in the same geometry; a Boolean union is still required.
+ const panel=new THREE.Shape();
+ const x0=R+reach*.15,x1=R+L,half0=rw/2,half1=ow/2;
+ const run=x1-x0,dy=half1-half0,edge=Math.hypot(run,dy);
+ const cr=Math.min(values.cornerRadius,half1,edge*.45,run*.45);
+ const ux=run/edge,uy=dy/edge;
+ // Round both outer corners in the flap plane; no change to hinge profile.
+ panel.moveTo(x0,-half0);
+ panel.lineTo(x1-cr*ux,-half1+cr*uy);
+ panel.quadraticCurveTo(x1,-half1,x1,-half1+cr);
+ panel.lineTo(x1,half1-cr);
+ panel.quadraticCurveTo(x1,half1,x1-cr*ux,half1-cr*uy);
+ panel.lineTo(x0,half0);panel.closePath();
+ const plate=new THREE.ExtrudeGeometry(panel,{depth:t,steps:1,bevelEnabled:false});
+ plate.translate(0,0,-R+0.06);
+ // A real Boolean union removes the internal intersecting faces.
+ // Both inputs are closed solids; preserve the hollow threaded bore.
+ const evaluator=new Evaluator();
+ const webBrush=new Brush(web);
+ const plateBrush=new Brush(plate);
+ webBrush.updateMatrixWorld(true);
+ plateBrush.updateMatrixWorld(true);
+ const union=evaluator.evaluate(webBrush,plateBrush,ADDITION);
+ const result=union.geometry.clone();
+ result.computeVertexNormals();
+ web.dispose();plate.dispose();
+ return result;
+}
+
+function flap(side){
+ const L=values.flapLength,rw=values.rootWidth,ow=values.outerWidth,t=values.thickness;
+ const bore=values.bolt/2,R=bore+3.8;
+ const solid=new THREE.Mesh(fusedFlapGeometry(L,rw,ow,t,bore,R),matFlap);
+ const root=new THREE.Group();root.position.set(side*(values.diameter/2+values.clearance/2+R+0.5),0,values.depth+R+0.5);
+ const pivot=new THREE.Group();if(side===-1)pivot.rotation.z=Math.PI;
+ pivot.rotation.y=side===1?-values.angle*Math.PI/180:values.angle*Math.PI/180;
+ pivot.add(solid);root.add(pivot);return root;
+}
+function support(side,ringR,hingeX,hingeZ,y0,y1,R){
+ // Clean convex gusset outline with a concentric circular through-bore.
+ // No coincident inner wall or overlapping independent gusset triangles.
+ const maxY=Math.max(Math.abs(y0),Math.abs(y1));
+ const anchor=Math.sqrt(Math.max(0,ringR*ringR-maxY*maxY))-1.5;
+ const points=[[anchor,0],[anchor,values.depth]];
+ for(let i=0;i<96;i++){
+  const a=i*2*Math.PI/96;
+  points.push([hingeX+R*Math.cos(a),hingeZ+R*Math.sin(a)]);
+ }
+ points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const lo=[],hi=[];
+ for(const p of points){while(lo.length>1&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=points.length-1;i>=0;i--){const p=points[i];while(hi.length>1&&cross(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
+ lo.pop();hi.pop();const outline=lo.concat(hi);
+ const shape=new THREE.Shape();outline.forEach((p,i)=>i?shape.lineTo(p[0],p[1]):shape.moveTo(p[0],p[1]));shape.closePath();
+ const hole=new THREE.Path();hole.absarc(hingeX,hingeZ,(values.bolt+values.ringBoreClearance)/2,0,Math.PI*2,true);shape.holes.push(hole);
+ const mesh=shapeMesh(shape,y1-y0,matRing);
+ mesh.rotation.x=Math.PI/2;mesh.position.y=y1;mesh.scale.x=side;
+ return mesh;
+}
+// Lens Hood-style M3 transverse clamp: clearance bore, captive nut, head recess.
+// Ear sections are separate overlapping shells in this prototype; union before production.
+function clampEarSection(x0,x1,yc,depth,holeType){
+ const shape=new THREE.Shape();const hw=depth/2;
+ shape.moveTo(-hw,-5.5);shape.lineTo(hw,-5.5);shape.lineTo(hw,5.5);shape.lineTo(-hw,5.5);shape.closePath();
+ const hole=new THREE.Path();
+ if(holeType==='nut'){
+  const rad=5.7/(2*Math.cos(Math.PI/6));
+  for(let i=0;i<6;i++){const a=2*Math.PI*i/6;const x=rad*Math.cos(a),y=rad*Math.sin(a);if(i===0)hole.moveTo(x,y);else hole.lineTo(x,y)}hole.closePath();
+ }else{hole.absarc(0,0,holeType==='head'?3.2:1.7,0,Math.PI*2,true)}
+ shape.holes.push(hole);
+ const g=new THREE.ExtrudeGeometry(shape,{depth:x1-x0,steps:1,bevelEnabled:false,curveSegments:64});
+ g.rotateY(Math.PI/2);g.translate(x0,yc,depth/2);
+ return new THREE.Mesh(g,matRing);
+}
+function clampEars(ro){
+ const half=values.gap/2,ew=10,yc=-ro-4,dep=values.depth;
+ const parts=[];
+ // Right: M3 hex nut recess 2.8 mm deep at the outward-facing end.
+ parts.push(clampEarSection(half,half+ew-2.8,yc,dep,'bolt'));
+ parts.push(clampEarSection(half+ew-2.8,half+ew,yc,dep,'nut'));
+ // Left: M3 head counterbore 3.2 mm deep at the outward-facing end.
+ parts.push(clampEarSection(-half-ew,-half-ew+3.2,yc,dep,'head'));
+ parts.push(clampEarSection(-half-ew+3.2,-half,yc,dep,'bolt'));
+ return parts;
+}
+function rebuild(){
+ while(group.children.length)group.remove(group.children[0]);
+ const ri=(values.diameter+values.clearance)/2,ro=ri+values.wall;
+ const bore=values.bolt/2,R=bore+3.8;
+ const ringBore=(values.bolt+values.ringBoreClearance)/2;
+ const sh=new THREE.Shape(),gapAng=Math.asin(Math.min(.9,values.gap/(2*ro)));
+ const start=-Math.PI/2+gapAng,end=3*Math.PI/2-gapAng;
+ for(let i=0;i<=160;i++){const a=start+(end-start)*i/160;i?sh.lineTo(ro*Math.cos(a),ro*Math.sin(a)):sh.moveTo(ro*Math.cos(a),ro*Math.sin(a))}
+ for(let i=160;i>=0;i--){const a=start+(end-start)*i/160;sh.lineTo(ri*Math.cos(a),ri*Math.sin(a))}sh.closePath();
+ const split=shapeMesh(sh,values.depth,matRing);group.add(split);
+ const ears=clampEars(ro);for(const ear of ears)group.add(ear);
+ // Both hinge sides are generated from the same positive-X geometry.
+ // The opposite side is rotated 180 degrees about the lens centre (Z axis).
+ // This is a proper rotation, not a negative-determinant mirror.
+ const hingeParts=[];
+ const hingeX=ri+R+0.5,hingeZ=values.depth+R+0.5;
+ const c=10+values.hingeGap,outerWidth=10;
+ for(const side of [1,-1]){
+  const pivot=new THREE.Group();
+  if(side===-1)pivot.rotation.z=Math.PI;
+  group.add(pivot);
+  for(const [y0,y1] of [[-c-outerWidth,-c],[c,c+outerWidth]]){
+   const barrel=cylinderRing(R,ringBore,y1-y0);
+   barrel.rotation.x=Math.PI/2;
+   barrel.position.set(hingeX,y1,hingeZ);
+   const ramp=support(1,ro,hingeX,hingeZ,y0,y1,R);
+   pivot.add(barrel,ramp);
+   hingeParts.push(barrel,ramp);
+  }
+ }
+ const hx=hingeX,hz=hingeZ;
+ const l=flap(-1),r=flap(1);group.add(l,r);
+ // Four thumb screws in the assembled preview. Their heads sit outside the outer barrels.
+ const screwGeo=thumbScrewGeometry(), gripH=11;
+ for(const side of [-1,1])for(const end of [-1,1]){
+  const screw=new THREE.Mesh(screwGeo,new THREE.MeshStandardMaterial({color:0xdca65b,metalness:.2,roughness:.55,side:THREE.DoubleSide}));
+  screw.rotation.x=end>0?Math.PI/2:-Math.PI/2;
+  screw.position.set(side*hx,end*(20+values.hingeGap+gripH),hz);
+  group.add(screw);
+ }
+ meshes.ring=[split,...ears,...hingeParts];meshes.left=[l];meshes.right=[r];
+ let n=0;group.traverse(o=>{if(o.isMesh)n+=o.geometry.getAttribute('position').count/3});
+ document.getElementById('stats').innerHTML=`<b>Assembly preview</b><br>Approx. triangles: ${Math.round(n).toLocaleString()}<br>Lens opening: Ø ${(ri*2).toFixed(1)} mm<br>Ring outside: Ø ${(ro*2).toFixed(1)} mm<br>Ring hinge bore: Ø ${(values.bolt+values.ringBoreClearance).toFixed(2)} mm<br>Central hinge: 20 mm<br>Axial gap each side: ${values.hingeGap.toFixed(2)} mm<br><small>Curvature-aware gussets overlap the collar at the hinge ear positions; components still require Boolean union and STL validation. Flap uses smooth parametric profiles rather than voxel sampling. The flared plate and hinge web are overlapping closed surfaces and still require Boolean union and validation. Four knurled thumb screws shown in assembly, with tapered tips. Helical screw and central bore profiles are experimental; print a fit sample before use. Ring export uses Manifold Boolean union. Check generated STL topology and print orientation in slicer before printing.</small>`;
+}
+// Single connected lathed mesh: knob underneath, helical shaft upright.
+function thumbScrewGeometry(){
+ const nominal=values.bolt, pitch=1.25, radialClear=values.screwClearance/2;
+ const shaftR=nominal/2-radialClear-0.24, headR=Math.max(7.5,nominal*1.0);
+ const rings=[], N=96, H=11, shaftLength=19.5; // 10 mm outer barrel + 9.5 mm engagement
+ const add=(z,r)=>rings.push([z,r]);
+ add(0,headR-.65);add(.65,headR);
+ // Additional axial rings make the knurl visible in the actual STL mesh.
+ for(let j=1;j<=28;j++)add(.65+(H-1.3)*j/29,headR);
+ add(H-.65,headR);add(H,headR-.65);
+ add(H,shaftR-.55);add(H+.7,shaftR);
+ for(let j=1;j<=156;j++)add(H+.7+(shaftLength-.7)*j/156,shaftR);
+ const vertices=[],indices=[];
+ for(let j=0;j<rings.length;j++){
+  const [z,r0]=rings[j];
+  for(let k=0;k<N;k++){
+   const a=2*Math.PI*k/N;
+   let r=r0;
+   if(z>.65 && z<H-.65){r+=0.42*Math.cos(24*a);}
+   if(z>H+.7){
+    const tooth=Math.pow(Math.max(0,Math.cos(a-2*Math.PI*(z-H)/pitch)),2);
+    r=r0+(.34*tooth);
+    if(z>H+shaftLength-1.7)r-=0.65*(z-(H+shaftLength-1.7))/1.7;
+   }
+   vertices.push(r*Math.cos(a),r*Math.sin(a),z);
+  }
+ }
+ for(let j=0;j<rings.length-1;j++)for(let k=0;k<N;k++){
+  const a=j*N+k,b=j*N+(k+1)%N,c=(j+1)*N+k,d=(j+1)*N+(k+1)%N;
+  indices.push(a,b,c,b,d,c);
+ }
+ // cap the bottom and tip
+ const bottom=vertices.length/3;vertices.push(0,0,0);
+ const top=vertices.length/3;vertices.push(0,0,H+shaftLength);
+ for(let k=0;k<N;k++){
+  indices.push(bottom,(k+1)%N,k);
+  const a=(rings.length-1)*N+k,b=(rings.length-1)*N+(k+1)%N;
+  indices.push(top,a,b);
+ }
+ const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geom.setIndex(indices);geom.computeVertexNormals();return geom;
+}
+
+// Ring-only solid export using the manifold Boolean kernel, not triangle concatenation.
+async function manifoldRingGeometry(){
+ const {default: ManifoldModule}=await import('manifold-3d');
+ const kernel=await ManifoldModule();kernel.setup();
+ const solids=[];
+ for(const original of meshes.ring){
+  original.updateMatrixWorld(true);
+  const geom=original.geometry.clone();geom.applyMatrix4(original.matrixWorld);
+  // Weld coincident ExtrudeGeometry vertices before passing to Manifold.
+  // Non-indexed Three meshes otherwise look disconnected to the kernel.
+  const pos=geom.getAttribute('position');const ix=geom.getIndex();
+  const verts=[],faces=[],lookup=new Map();
+  const get=(i)=>{
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    const key=[x,y,z].map(v=>Math.round(v*100000)).join(',');
+    if(!lookup.has(key)){lookup.set(key,verts.length/3);verts.push(x,y,z)}
+    return lookup.get(key);
+  };
+  for(let i=0;i<(ix?ix.count:pos.count);i+=3){
+    const a=get(ix?ix.getX(i):i),b=get(ix?ix.getX(i+1):i+1),c=get(ix?ix.getX(i+2):i+2);
+    if(a!==b&&b!==c&&a!==c)faces.push(a,b,c);
+  }
+  const vertices=new Float32Array(verts);
+  const faceArray=new Uint32Array(faces);
+  const solid=new kernel.Manifold(new kernel.Mesh({numProp:3,vertProperties:vertices,triVerts:faceArray}));
+  if(solid.isEmpty())throw new Error('Ring component failed manifold conversion');
+  solids.push(solid);
+ }
+ const joined=kernel.Manifold.union(solids);
+ if(joined.isEmpty())throw new Error('Ring Boolean union returned empty geometry');
+ const result=joined.getMesh();
+ const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.BufferAttribute(new Float32Array(result.vertProperties),3));
+ out.setIndex(Array.from(result.triVerts));out.computeVertexNormals();
+ for(const solid of solids)solid.delete();joined.delete();
+ return out;
+}
+
+async function download(key){
+ const g=new THREE.Group();
+ if(key==='screws'){
+   const geom=thumbScrewGeometry();
+   for(const [x,y] of [[-16,-16],[16,-16],[-16,16],[16,16]]){const m=new THREE.Mesh(geom,matFlap);m.position.set(x,y,0);g.add(m)}
+ }else if(key==='ring'){
+   const unified=await manifoldRingGeometry();
+   g.add(new THREE.Mesh(unified,matRing));
+ }else{
+   // One flap per STL, ready to duplicate in the slicer.
+   const root=meshes.right[0].clone(true);
+   root.position.set(0,0,0);
+   root.children[0].rotation.set(0,0,0);
+   g.add(root);
+ }
+ if(key==='ring')g.rotation.x=Math.PI/2;g.updateMatrixWorld(true);
+ // Place the lowest point of each exported piece on the print bed.
+ const bounds=new THREE.Box3().setFromObject(g);if(key==='screws')g.position.z-=bounds.min.z;else if(key==='ring')g.position.z-=bounds.min.z;else g.position.z-=bounds.min.z;g.updateMatrixWorld(true);
+ const data=new STLExporter().parse(g,{binary:true});
+ const blob=new Blob([data],{type:'model/stl'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=`projector_barn_doors_${key}_prototype.stl`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+for(const k of ['ring','flap','screws'])document.getElementById(k).onclick=async()=>{try{await download(k)}catch(e){console.error(e);document.getElementById('err').textContent='STL generation failed: '+e.message}};function resize(){const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(view);function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}rebuild();resize();animate();
+</script></body></html>
