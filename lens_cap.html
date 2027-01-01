@@ -34,11 +34,14 @@ function makeCap(v){
  const add=(x,y,z)=>{verts.push(x,y,z);return verts.length/3-1};
  const circle=(rFn,z)=>Array.from({length:N},(_,i)=>{const a=2*Math.PI*i/N;const r=rFn(a,z);return add(r*Math.cos(a),r*Math.sin(a),z)});
  const bumpRad=(a,z)=>{if(!v.count||!v.bump)return 0;const w=Math.max(0.01,v.bumpWidth/innerBase);let b=0;for(let j=0;j<v.count;j++){let d=Math.atan2(Math.sin(a-j*2*Math.PI/v.count),Math.cos(a-j*2*Math.PI/v.count));let t=Math.abs(d)/w;if(t<1)b=Math.max(b,0.5*(1+Math.cos(Math.PI*t)))}const bumpEnd=Math.max(0,D-5);const zRamp=Math.min(1,Math.max(0,z/1.5),Math.max(0,(bumpEnd-z)/2));return v.bump*b*zRamp};
- const inner=(a,z)=>innerBase-bumpRad(a,z);
- const outer=(a,z)=>{let d=Math.abs(Math.atan2(Math.sin(2*a),Math.cos(2*a)))/2;let w=v.tabWidth*Math.PI/360;let t=d/w;const bulge=(tabsEnabled&&v.tab>0&&t<1)?v.tab*0.5*(1+Math.cos(Math.PI*t)):0;return outerBase+bulge};
+ // Fixed 0.8 mm rounded lead-in on both edges of the open skirt.
+ const rimR=Math.min(0.8,v.wall*0.30);
+ const rimOffset=z=>{if(z>=rimR)return 0;const t=Math.max(0,z/rimR);return rimR*(1-Math.sqrt(Math.max(0,1-(1-t)*(1-t))))};
+ const inner=(a,z)=>innerBase+rimOffset(z)-bumpRad(a,z);
+ const outer=(a,z)=>{let d=Math.abs(Math.atan2(Math.sin(2*a),Math.cos(2*a)))/2;let w=v.tabWidth*Math.PI/360;let t=d/w;const bulge=(tabsEnabled&&v.tab>0&&t<1)?v.tab*0.5*(1+Math.cos(Math.PI*t)):0;return outerBase+bulge-rimOffset(z)};
  const stitch=(a,b,reverse=false)=>{for(let i=0;i<N;i++){let j=(i+1)%N;const q=[a[i],a[j],b[j],b[i]];if(!reverse)indices.push(q[0],q[1],q[2],q[0],q[2],q[3]);else indices.push(q[0],q[2],q[1],q[0],q[3],q[2])}};
  // All rings share their vertices at seams. Exterior side, cap face, interior roof, inner wall, and rim.
- const zs=[0,1.5,D/3,2*D/3,Math.max(0,D-7),Math.max(0,D-5),D-1.5,D].filter(z=>z>=0&&z<=D).sort((a,b)=>a-b).filter((z,i,a)=>i===0||z>a[i-1]+0.001);
+ const zs=[0,rimR*.15,rimR*.35,rimR*.55,rimR*.75,rimR,D/3,2*D/3,Math.max(0,D-7),Math.max(0,D-5),D-1.5,D].filter(z=>z>=0&&z<=D).sort((a,b)=>a-b).filter((z,i,a)=>i===0||z>a[i-1]+0.001);
  const outRings=zs.map(z=>circle(outer,z));const outerTop=circle(outer,topZ);
  for(let k=0;k<outRings.length-1;k++)stitch(outRings[k],outRings[k+1],false);
  stitch(outRings[outRings.length-1],outerTop,false);
