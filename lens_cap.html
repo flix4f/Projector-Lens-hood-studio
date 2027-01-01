@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lens Cap Studio | Projector Lens Studio</title><style>
 :root{color-scheme:dark;font-family:system-ui,Segoe UI,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#0a1525;color:#e8f2ff}header{padding:16px 24px;background:#13253b;border-bottom:1px solid #34506b;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}a{color:#9bd5ff;text-decoration:none}h1{font-size:1.4rem;margin:0}h2{font-size:1.05rem;margin:0 0 15px}main{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr);height:calc(100vh - 73px);min-height:550px}aside{padding:22px;overflow:auto;background:#102037;border-right:1px solid #30465f}.field{margin-bottom:15px}.field label{display:flex;justify-content:space-between;gap:10px;font-size:.88rem;margin-bottom:5px}.field input,.field select{width:100%;padding:9px 10px;background:#091728;border:1px solid #516984;border-radius:6px;color:#fff;font-size:1rem}.field small{color:#9ab3cc}button{border:0;background:#2177b9;color:#fff;border-radius:6px;padding:12px 16px;cursor:pointer;font-weight:650}button:hover{background:#3294dc}button:disabled{opacity:.45}#viewer{min-height:400px;position:relative;overflow:hidden}#viewer canvas{display:block;width:100%;height:100%}#hint{position:absolute;left:18px;bottom:16px;background:#10243bba;border-radius:6px;padding:8px 12px;font-size:.8rem;color:#c4d6e8;pointer-events:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.muted{font-size:.82rem;color:#a7bed5;line-height:1.5}.pill{font-size:.8rem;color:#91c9f3}#error{color:#ffb0a7;min-height:1em}@media(max-width:750px){main{display:flex;flex-direction:column;height:auto}aside{max-height:none}#viewer{height:60vh;min-height:360px}}
-</style></head><body><header><div><h1>Lens Cap Studio <span class="pill">Prototype v1</span></h1><div class="muted">Parametric protective covers for projector lens barrels</div></div><a href="index.html">← Home</a></header><main><aside><h2>Cap dimensions</h2><div id="fields"></div><h2>Flush two-color lettering</h2><div class="field"><label for="brand">Projector Brand</label><input id="brand" type="text" value="Panasonic" maxlength="36"></div><div class="field"><label for="lensType">Lens Type</label><input id="lensType" type="text" value="ET-C1S600" maxlength="36"></div><p class="muted">Text is a separate 0.4 mm-deep overlapping volume. The combined 3MF groups the cap and text; if Bambu Studio imports text as an ordinary part, change it to a modifier and assign a second filament.</p><div class="actions"><button id="download3mf">Download combined 3MF</button><button id="download">Download cap STL</button><button id="downloadText">Download text modifier STL</button><button id="reset" type="button">Reset</button></div><p id="summary" class="muted"></p><p id="error" role="alert"></p><p class="muted">Measure the outside diameter of the lens barrel, not the glass. The rounded pressure bumps grip near the open rim and stop 5 mm before the closed base. In Bambu Studio, orient the cap with its closed face on the bed and its open skirt facing upward. Check fit gently before using it on a projector.</p></aside><section id="viewer" aria-label="Interactive 3D cap preview"><div id="hint">Drag to orbit · Scroll to zoom</div></section></main>
+</style></head><body><header><div><h1>Lens Cap Studio <span class="pill">Prototype v1</span></h1><div class="muted">Parametric protective covers for projector lens barrels</div></div><a href="index.html">← Home</a></header><main><aside><h2>Cap dimensions</h2><p class="muted">Base clearance and bump protrusion are starting points only. The best fit can vary with your printer, filament material and print settings; test the fit before printing a complete cap.</p><div id="fields"></div><h2>Flush two-color lettering</h2><div class="field"><label for="brand">Projector Brand</label><input id="brand" type="text" value="Panasonic" maxlength="36"></div><div class="field"><label for="lensType">Lens Type</label><input id="lensType" type="text" value="ET-C1S600" maxlength="36"></div><p class="muted">Text is a separate 0.4 mm-deep overlapping volume. The combined 3MF groups the cap and text; if Bambu Studio imports text as an ordinary part, change it to a modifier and assign a second filament.</p><div class="actions"><button id="download3mf">Download combined 3MF</button><button id="download">Download cap STL</button><button id="downloadSample">Download fitting sample STL</button><button id="downloadText">Download text modifier STL</button><button id="reset" type="button">Reset</button></div><p id="summary" class="muted"></p><p id="error" role="alert"></p><p class="muted">Measure the outside diameter of the lens barrel, not the glass. The rounded pressure bumps grip near the open rim and stop 5 mm before the closed base. In Bambu Studio, orient the cap with its closed face on the bed and its open skirt facing upward. Check fit gently before using it on a projector.</p></aside><section id="viewer" aria-label="Interactive 3D cap preview"><div id="hint">Drag to orbit · Scroll to zoom</div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
 <script type="module">
@@ -9,12 +9,12 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {FontLoader} from 'three/addons/loaders/FontLoader.js';
 const specs=[
  ['diameter','Lens barrel outside diameter (mm)',110,40,300,0.5],
- ['clearance','Base diametral clearance (mm)',0.8,0,3,0.1],
+ ['clearance','Base diametral clearance (mm)',0.4,0,3,0.1],
  ['depth','Skirt engagement depth (mm)',15,5,40,0.5],
  ['wall','Wall thickness (mm)',2.5,1.2,6,0.1],
  ['top','Closed cover thickness (mm)',3,1.5,8,0.1],
  ['count','Internal pressure bumps',6,0,6,2],
- ['bump','Bump protrusion inward (mm)',0.5,0,1,0.05],
+ ['bump','Bump protrusion inward (mm)',0.8,0,1,0.05],
  ['bumpWidth','Bump width along circumference (mm)',5,2,12,0.5],
  ['tab','Removal corner extension (mm)',8,0,15,0.5],
  ['tabWidth','Removal corner width (degrees)',26,12,60,2]
@@ -29,8 +29,8 @@ let tabsEnabled=true;
 function syncTabControls(){for(const id of ['tab','tabWidth'])document.getElementById(id).disabled=!tabsEnabled;}
 tabToggle.querySelector('input').addEventListener('change',e=>{tabsEnabled=e.target.checked;syncTabControls();rebuild()});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1728);const camera=new THREE.PerspectiveCamera(40,1,0.1,2000);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.getElementById('viewer').prepend(renderer.domElement);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xddefff,0x273f57,2));const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(100,70,150);scene.add(light);const grid=new THREE.GridHelper(450,30,0x36516a,0x20334a);grid.rotation.x=Math.PI/2;grid.position.z=-0.2;scene.add(grid);let capMesh,geometry,textGroup=new THREE.Group(),textGeometry=null,font=null;scene.add(textGroup);
-function makeCap(v){
- const N=256;const D=v.depth;const topZ=D+v.top;const innerBase=(v.diameter+v.clearance)/2;const outerBase=innerBase+v.wall;const verts=[],indices=[];
+function makeCap(v,sample=false){
+ const N=256;const D=v.depth;const topZ=D+(sample?0:v.top);const innerBase=(v.diameter+v.clearance)/2;const outerBase=innerBase+v.wall;const verts=[],indices=[];
  const add=(x,y,z)=>{verts.push(x,y,z);return verts.length/3-1};
  const circle=(rFn,z)=>Array.from({length:N},(_,i)=>{const a=2*Math.PI*i/N;const r=rFn(a,z);return add(r*Math.cos(a),r*Math.sin(a),z)});
  const bumpRad=(a,z)=>{if(!v.count||!v.bump)return 0;const w=Math.max(0.01,v.bumpWidth/innerBase);let b=0;for(let j=0;j<v.count;j++){let d=Math.atan2(Math.sin(a-j*2*Math.PI/v.count),Math.cos(a-j*2*Math.PI/v.count));let t=Math.abs(d)/w;if(t<1)b=Math.max(b,0.5*(1+Math.cos(Math.PI*t)))}const bumpEnd=Math.max(0,D-5);const zRamp=Math.min(1,Math.max(0,z/1.5),Math.max(0,(bumpEnd-z)/2));return v.bump*b*zRamp};
@@ -42,13 +42,18 @@ function makeCap(v){
  const stitch=(a,b,reverse=false)=>{for(let i=0;i<N;i++){let j=(i+1)%N;const q=[a[i],a[j],b[j],b[i]];if(!reverse)indices.push(q[0],q[1],q[2],q[0],q[2],q[3]);else indices.push(q[0],q[2],q[1],q[0],q[3],q[2])}};
  // All rings share their vertices at seams. Exterior side, cap face, interior roof, inner wall, and rim.
  const zs=[0,rimR*.15,rimR*.35,rimR*.55,rimR*.75,rimR,D/3,2*D/3,Math.max(0,D-7),Math.max(0,D-5),D-1.5,D].filter(z=>z>=0&&z<=D).sort((a,b)=>a-b).filter((z,i,a)=>i===0||z>a[i-1]+0.001);
- const outRings=zs.map(z=>circle(outer,z));const outerTop=circle(outer,topZ);
- for(let k=0;k<outRings.length-1;k++)stitch(outRings[k],outRings[k+1],false);
- stitch(outRings[outRings.length-1],outerTop,false);
- const topCenter=add(0,0,topZ);for(let i=0;i<N;i++)indices.push(topCenter,outerTop[i],outerTop[(i+1)%N]);
- const roofRing=circle(inner,D);const roofCenter=add(0,0,D);for(let i=0;i<N;i++)indices.push(roofCenter,roofRing[(i+1)%N],roofRing[i]);
- const inRings=zs.map(z=>z===D?roofRing:circle(inner,z));for(let k=0;k<inRings.length-1;k++)stitch(inRings[k],inRings[k+1],true);
- stitch(outRings[0],inRings[0],true);
+ const outRings=zs.map(z=>circle(outer,z));
+   for(let k=0;k<outRings.length-1;k++)stitch(outRings[k],outRings[k+1],false);
+   const roofRing=circle(inner,D);
+   if(!sample){
+    const outerTop=circle(outer,topZ);
+    stitch(outRings[outRings.length-1],outerTop,false);
+    const topCenter=add(0,0,topZ);for(let i=0;i<N;i++)indices.push(topCenter,outerTop[i],outerTop[(i+1)%N]);
+    const roofCenter=add(0,0,D);for(let i=0;i<N;i++)indices.push(roofCenter,roofRing[(i+1)%N],roofRing[i]);
+   }
+   const inRings=zs.map(z=>z===D?roofRing:circle(inner,z));for(let k=0;k<inRings.length-1;k++)stitch(inRings[k],inRings[k+1],true);
+   stitch(outRings[0],inRings[0],true);
+   if(sample)stitch(outRings[outRings.length-1],roofRing,false);
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.rotateX(Math.PI);geo.translate(0,0,topZ);geo.computeVertexNormals();return geo;
 }
 function rebuild(){try{if(capMesh){scene.remove(capMesh);capMesh.geometry.dispose()}geometry=makeCap(values);capMesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x78b6df,metalness:0.1,roughness:0.5,side:THREE.DoubleSide}));scene.add(capMesh);document.getElementById('summary').textContent=`Inside opening: Ø ${(values.diameter+values.clearance).toFixed(2)} mm · At bump peaks: Ø ${(values.diameter+values.clearance-2*values.bump).toFixed(2)} mm · Outside wall: Ø ${(values.diameter+values.clearance+2*values.wall).toFixed(2)} mm (excluding tab).`;document.getElementById('error').textContent='';rebuildText()}catch(e){document.getElementById('error').textContent=e.message}}
@@ -93,6 +98,7 @@ function exportBaseName(){
  return parts.length?parts.join('_'):'lenscap_'+Number(values.diameter).toString()+'mm';
 }
 function exportSTL(){saveSTL([geometry],exportBaseName()+'.stl')}
+  function exportSample(){const sample=makeCap(values,true);try{saveSTL([sample],exportBaseName()+'_fitting_sample.stl')}finally{sample.dispose()}}
 async function export3MF(){
  const error=document.getElementById('error');error.textContent='';
  if(!window.JSZip){error.textContent='3MF ZIP library did not load. Check your internet connection.';return}
@@ -131,5 +137,5 @@ async function export3MF(){
  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=exportBaseName()+'.3mf';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 document.getElementById('download3mf').onclick=()=>export3MF().catch(e=>document.getElementById('error').textContent='3MF export failed: '+e.message);
-document.getElementById('download').onclick=exportSTL;document.getElementById('downloadText').onclick=()=>{if(textGeometry?.length)saveSTL(textGeometry,exportBaseName()+'_text.stl')};document.getElementById('downloadText').disabled=true;document.getElementById('reset').onclick=()=>{for(const [id,,def] of specs){values[id]=def;document.getElementById(id).value=def}document.getElementById('brand').value='Panasonic';document.getElementById('lensType').value='ET-C1S600';tabsEnabled=true;document.getElementById('enableTabs').checked=true;syncTabControls();rebuild()};function resize(){const el=document.getElementById('viewer');const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(document.getElementById('viewer'));function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}controls.target.set(0,0,values.depth/2);camera.up.set(0,-1,0);camera.position.set(values.diameter*0.30,-values.diameter*0.35,-values.diameter*1.9);controls.update();rebuild();animate();
+document.getElementById('download').onclick=exportSTL;document.getElementById('downloadSample').onclick=exportSample;document.getElementById('downloadText').onclick=()=>{if(textGeometry?.length)saveSTL(textGeometry,exportBaseName()+'_text.stl')};document.getElementById('downloadText').disabled=true;document.getElementById('reset').onclick=()=>{for(const [id,,def] of specs){values[id]=def;document.getElementById(id).value=def}document.getElementById('brand').value='Panasonic';document.getElementById('lensType').value='ET-C1S600';tabsEnabled=true;document.getElementById('enableTabs').checked=true;syncTabControls();rebuild()};function resize(){const el=document.getElementById('viewer');const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(document.getElementById('viewer'));function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}controls.target.set(0,0,values.depth/2);camera.up.set(0,-1,0);camera.position.set(values.diameter*0.30,-values.diameter*0.35,-values.diameter*1.9);controls.update();rebuild();animate();
 </script></body></html>
