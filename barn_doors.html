@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projector Barn Doors Studio</title><style>
-:root{font-family:system-ui;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101925;color:#eaf1f9}header{padding:14px 18px;background:#18283b;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}a{color:#8bc6ff}main{display:grid;grid-template-columns:minmax(270px,350px) 1fr;min-height:calc(100vh - 66px)}aside{padding:15px;background:#172436;overflow:auto}label{display:block;margin:12px 0;font-size:13px;color:#cbd9e8}label span{display:flex;justify-content:space-between;gap:8px}input{width:100%;margin-top:5px}input[type=number]{padding:7px;background:#0d1827;color:white;border:1px solid #52657a;border-radius:5px}button{padding:9px 12px;background:#2479bd;color:white;border:0;border-radius:5px;cursor:pointer;margin:4px}#view{height:calc(100vh - 116px);min-height:380px;position:relative}canvas{display:block;width:100%;height:100%}#stats{position:absolute;right:10px;top:10px;background:#172638ed;border:1px solid #4c647b;border-radius:8px;font-size:12px;max-width:min(240px,calc(100% - 20px));z-index:2}#stats summary{cursor:pointer;padding:8px 11px;list-style:none;user-select:none}#stats summary::-webkit-details-marker{display:none}#stats summary:before{content:"ⓘ ";color:#8bc6ff}#stats[open] summary{border-bottom:1px solid #4c647b}#statsContent{padding:10px;line-height:1.6}footer{padding:12px;background:#18283b;font-size:12px;color:#cbd9e8}h1{font-size:20px;margin:0}h2{font-size:16px}p{font-size:13px;line-height:1.5;color:#cbd9e8}.actions{display:flex;flex-wrap:wrap}#err{color:#ffb7a8}@media(max-width:750px){main{display:flex;flex-direction:column}#view{height:50vh;min-height:320px;order:0}aside{order:1}main>section{order:0}#stats{font-size:11px}}
+:root{font-family:Arial,Helvetica,sans-serif;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101925;color:#eaf1f9}header{padding:14px 18px;background:#18283b;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}a{color:#8bc6ff}main{display:grid;grid-template-columns:minmax(270px,350px) 1fr;min-height:calc(100vh - 66px)}aside{padding:15px;background:#172436;overflow:auto}label{display:block;margin:12px 0;font-size:13px;color:#cbd9e8}label span{display:flex;justify-content:space-between;gap:8px}input{font:inherit;width:100%;margin-top:5px}input[type=number]{padding:7px;background:#0d1827;color:white;border:1px solid #52657a;border-radius:5px}button{font:inherit;padding:9px 12px;background:#2479bd;color:white;border:0;border-radius:5px;cursor:pointer;margin:4px}#view{height:calc(100vh - 116px);min-height:380px;position:relative}canvas{display:block;width:100%;height:100%}#stats{position:absolute;right:10px;top:10px;background:#172638ed;border:1px solid #4c647b;border-radius:8px;font-size:12px;max-width:min(240px,calc(100% - 20px));z-index:2}#stats summary{cursor:pointer;padding:8px 11px;list-style:none;user-select:none}#stats summary::-webkit-details-marker{display:none}#stats summary:before{content:"ⓘ ";color:#8bc6ff}#stats[open] summary{border-bottom:1px solid #4c647b}#statsContent{padding:10px;line-height:1.6}footer{padding:12px;background:#18283b;font-size:12px;color:#cbd9e8}h1{font-size:20px;margin:0}h2{font-size:16px}p{font-size:13px;line-height:1.5;color:#cbd9e8}.actions{display:flex;flex-wrap:wrap}#err{color:#ffb7a8}@media(max-width:750px){main{display:flex;flex-direction:column}#view{height:50vh;min-height:320px;order:0}aside{order:1}main>section{order:0}#stats{font-size:11px}}
 
 /* Desktop: only the parameter pane scrolls; the 3D workspace stays visible. */
 @media (min-width:751px){
@@ -13,7 +13,8 @@
 }
 /* Mobile keeps the stacked, vertically scrollable layout. */
 @media (max-width:750px){html,body{height:auto;overflow:auto}aside{overflow:visible}}
-</style></head><body><header><h1>Projector Barn Doors Studio <small style="font-size:12px">Prototype</small></h1><nav style="display:flex;gap:16px;align-items:center;font-size:13px"><a href="./index.html">← Home</a><a href="./lens_hood.html">Lens Hood Studio</a></nav></header><main><aside><h2>Mounting ring</h2><div id="fields"></div><p>Symmetric left and right flap angles. The split clamp and two side hinge positions follow the lens diameter.</p><div class="actions"><button id="ring">Download ring STL</button><button id="flap">Download flap STL (print 2)</button><button id="screws">Download 4 thumb screws STL</button></div><p id="err"></p><p><b>Assembly:</b> The ring and one flat-oriented flap STL export separately; print two identical flaps. Each hinge has two ring barrels closely spaced around the central flap barrel. The hinge barrel, curved root and flap plate are Boolean-unioned into one solid. The barrel sits above the collar and outside its inner diameter. The gussets now have explicit matching screw-bore cut-outs. Adjust the axial hinge gap independently from the screw-to-bore clearance. Clamp ears now include an M3 through-bore, hex-nut pocket and screw-head recess. These remain simplified prototypes. Experimental helical threads and four printable thumb screws are included. Check thread fit with a test print. Check screw engagement, clamp fit, lens clearance, heat, and print orientation before fabrication.</p></aside><section><div id="view"><details id="stats"><summary>Dimensions</summary><div id="statsContent">Loading viewer…</div></details></div></section></main><footer>Prototype design aid only. Verify STL dimensions, hinge strength, material temperature suitability and all mounting and secondary retention requirements, especially above audiences. <a href="./DISCLAIMER.md">Safety disclaimer</a> · <a href="./LICENSE">MIT license</a></footer>
+#parameterHint{position:absolute;left:12px;bottom:12px;z-index:3;max-width:min(320px,calc(100% - 24px));background:#10283de8;border:1px solid #e9b94d;border-radius:8px;padding:10px 34px 10px 12px;font-size:13px;color:#f3f6fb;pointer-events:none}#parameterHint[hidden]{display:none}#hintClose{position:absolute;right:4px;top:2px;pointer-events:auto;background:transparent;color:white;padding:3px 8px}#hintMarker{position:absolute;left:0;top:0;z-index:2;pointer-events:none;color:#ffcc55;font-weight:bold;text-shadow:0 1px 5px #000;font-size:24px;transform:translate(-50%,-50%)}#hintMarker[hidden]{display:none}label:focus-within{color:#ffcc55}label:focus-within input{border-color:#ffcc55;outline:1px solid #ffcc55}
+</style></head><body><header><h1>Projector Barn Doors Studio <small style="font-size:12px">Prototype</small></h1><nav style="display:flex;gap:16px;align-items:center;font-size:13px"><a href="./index.html">← Home</a><a href="./lens_hood.html">Lens Hood Studio</a></nav></header><main><aside><h2>Mounting ring</h2><div id="fields"></div><p>Symmetric left and right flap angles. The split clamp and two side hinge positions follow the lens diameter.</p><div class="actions"><button id="ring">Download ring STL</button><button id="flap">Download flap STL (print 2)</button><button id="screws">Download 4 thumb screws STL</button><button id="fitting">Download screw &amp; threaded bore fitting STL</button></div><p id="err"></p><section aria-label="Assembly instructions"><h2>Assembly</h2><ol><li><b>Print the parts:</b> Download and print one mounting ring, <b>two identical flaps</b> (print the flap STL twice), and four thumb screws. Check the recommended print orientation in your slicer.</li><li><b>Test the threads:</b> Print the screw and threaded-bore fitting sample first if you are unsure of the fit. The screws should turn smoothly without forcing them.</li><li><b>Fit the flaps:</b> Position each flap's central hinge barrel between the two barrels on its side of the ring. Insert one thumb screw from each end, through the ring hinge and into the threaded flap barrel.</li><li><b>Adjust hinge friction:</b> Tighten the thumb screws gently until the flaps hold their position but can still be adjusted. If the hinge is too loose, consider thin rubber or TPU friction washers between the barrels, provided there is sufficient axial clearance. Do not force the printed parts together.</li><li><b>Mount the ring:</b> Place the split clamp around the lens barrel and secure it using suitable M3 hardware and a matching nut. Tighten only enough to prevent slipping; avoid damaging the lens housing.</li><li><b>Check before use:</b> Confirm that the flaps move freely, screws stay secure and nothing contacts the optical glass or obstructs moving lens components. Keep printed accessories away from excessive projector heat.</li></ol></section></aside><section><div id="view"><div id="hintMarker" hidden>◎</div><div id="parameterHint" hidden><button id="hintClose" type="button" aria-label="Close parameter highlight">×</button><strong id="hintTitle"></strong><div id="hintDescription"></div></div><details id="stats"><summary>Dimensions</summary><div id="statsContent">Loading viewer…</div></details></div></section></main><footer>Prototype design aid only. Verify STL dimensions, hinge strength, material temperature suitability and all mounting and secondary retention requirements, especially above audiences. <a href="./DISCLAIMER.md">Safety disclaimer</a> · <a href="./LICENSE">MIT license</a></footer>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","three-bvh-csg":"https://esm.sh/three-bvh-csg@0.0.17?external=three","manifold-3d":"https://esm.sh/manifold-3d@3.1.1"}}</script><script type="module">
 import * as THREE from 'three';
 import {Brush, Evaluator, ADDITION} from 'three-bvh-csg';
@@ -275,9 +276,32 @@ async function manifoldRingGeometry(){
  return out;
 }
 
+
+// A short, open-ended female thread coupon, using the same internal thread profile
+// and axial pitch as the central flap hinge. Exported upright alongside one real screw.
+function fittingBoreGeometry(){
+ const bore=values.bolt/2, outer=bore+4.5, length=10;
+ const shape=new THREE.Shape();shape.absarc(0,0,outer,0,Math.PI*2,false);
+ const hole=new THREE.Path();hole.absarc(0,0,bore,0,Math.PI*2,true);shape.holes.push(hole);
+ const geom=new THREE.ExtrudeGeometry(shape,{depth:length,steps:80,bevelEnabled:false,curveSegments:128});
+ const p=geom.getAttribute('position');
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,y);
+  if(Math.abs(r-bore)<0.015 && z>0.001 && z<length-0.001){
+   const phase=Math.atan2(y,x)-2*Math.PI*z/1.25;
+   const tooth=Math.pow(Math.max(0,Math.cos(phase)),2);
+   const nr=bore+0.38*tooth;p.setXY(i,x*nr/r,y*nr/r);
+  }
+ }
+ p.needsUpdate=true;geom.computeVertexNormals();return geom;
+}
+
 async function download(key){
  const g=new THREE.Group();
- if(key==='screws'){
+ if(key==='fitting'){
+   const screw=new THREE.Mesh(thumbScrewGeometry(),matFlap);screw.position.x=-18;g.add(screw);
+   const bore=new THREE.Mesh(fittingBoreGeometry(),matRing);bore.position.x=18;g.add(bore);
+ }else if(key==='screws'){
    const geom=thumbScrewGeometry();
    for(const [x,y] of [[-16,-16],[16,-16],[-16,16],[16,16]]){const m=new THREE.Mesh(geom,matFlap);m.position.set(x,y,0);g.add(m)}
  }else if(key==='ring'){
@@ -297,5 +321,69 @@ async function download(key){
  const blob=new Blob([data],{type:'model/stl'}),url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download=`projector_barn_doors_${key}_prototype.stl`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-for(const k of ['ring','flap','screws'])document.getElementById(k).onclick=async()=>{try{await download(k)}catch(e){console.error(e);document.getElementById('err').textContent='STL generation failed: '+e.message}};function resize(){const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(view);function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}rebuild();resize();animate();
+for(const k of ['ring','flap','screws','fitting'])document.getElementById(k).onclick=async()=>{try{await download(k)}catch(e){console.error(e);document.getElementById('err').textContent='STL generation failed: '+e.message}};function resize(){const w=view.clientWidth,h=view.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(view);
+// Explanatory overlays are visual only; never included in any STL export.
+const hintInfo={
+ diameter:['Lens opening','The measured outside diameter of the projector lens barrel.','ring'],
+ clearance:['Diameter clearance','Extra space between the lens barrel and the inside of the mounting ring.','ring'],
+ wall:['Ring wall','Thickness of the ring surrounding the lens barrel.','ring'],
+ depth:['Ring depth','How far the mounting collar extends along the lens barrel.','ring'],
+ gap:['Clamp split','The opening that allows the ring to tighten around the barrel.','clamp'],
+ flapLength:['Flap length','Distance from the hinge region towards the outer tip of the flap.','tip'],
+ hingeReach:['Hinge transition','Length of the curved reinforcement connecting the hinge to the flap.','root'],
+ rootWidth:['Flap width at hinge','Width of the flap nearest its hinge.','root'],
+ outerWidth:['Flap width at outer end','Width of the flap at the far end, away from the hinge.','tip'],
+ cornerRadius:['Outer corner radius','Rounding of the flap outer corners.','tip'],
+ thickness:['Flap thickness','Thickness of the light-blocking flap plate.','tip'],
+ bolt:['Thumb screw diameter','Nominal screw size for the friction hinges.','hinge'],
+ ringBoreClearance:['Ring hinge bore clearance','Additional diameter in the unthreaded outer hinge barrels.','hinge'],
+ screwClearance:['Screw size reduction','Reduces the printable thumb screw diameter for a better thread fit.','hinge'],
+ hingeGap:['Hinge axial clearance','Space between the central flap barrel and the outer ring barrels.','hinge'],
+ angle:['Flap opening angle','Angle of the flaps relative to the mounting ring.','tip']
+};
+let activeHint=null;
+const hintBox=document.getElementById('parameterHint'),hintMarker=document.getElementById('hintMarker');
+function showParameterHint(id){
+ activeHint=id;const data=hintInfo[id]||[specs.find(x=>x[0]===id)?.[1]||id,'Adjust this dimension in the preview.','ring'];
+ document.getElementById('hintTitle').textContent=data[0];document.getElementById('hintDescription').textContent=data[1];
+ hintBox.hidden=false;hintMarker.hidden=false;
+}
+function clearParameterHint(){activeHint=null;hintBox.hidden=true;hintMarker.hidden=true}
+document.getElementById('hintClose').addEventListener('click',clearParameterHint);
+for(const [id] of specs){const el=document.getElementById(id);el.addEventListener('focus',()=>showParameterHint(id));el.closest('label').addEventListener('click',()=>showParameterHint(id))}
+function updateHintMarker(){
+ if(!activeHint)return;
+ const kind=(hintInfo[activeHint]||[])[2]||'ring';
+ const radius=(values.diameter+values.clearance)/2+values.wall;
+ const R=values.bolt/2+3.8;
+ let anchor;
+ if(['rootWidth','outerWidth','cornerRadius','thickness','flapLength','hingeReach','angle'].includes(activeHint)){
+   // Use the actual right flap mesh's local coordinates, including hinge rotation
+   // and flap opening angle, rather than a point on the mounting ring.
+   const solid=meshes.right[0].children[0].children[0];
+   const R0=values.bolt/2+3.8;
+   const reach=Math.min(values.flapLength*.65,values.hingeReach);
+   const start=R0+reach*.15,tip=R0+values.flapLength;
+   let local;
+   switch(activeHint){
+    case 'rootWidth':local=new THREE.Vector3(start+2,values.rootWidth/2,-R0+values.thickness/2);break;
+    case 'outerWidth':local=new THREE.Vector3(tip-3,values.outerWidth/2,-R0+values.thickness/2);break;
+    case 'cornerRadius':local=new THREE.Vector3(tip-values.cornerRadius*.6,values.outerWidth/2-values.cornerRadius*.6,-R0+values.thickness);break;
+    case 'thickness':local=new THREE.Vector3(start+(tip-start)*.5,0,-R0+values.thickness);break;
+    case 'hingeReach':local=new THREE.Vector3(R0+reach*.65,0,-R0+values.thickness);break;
+    case 'angle':local=new THREE.Vector3(start+(tip-start)*.55,0,-R0+values.thickness);break;
+    default:local=new THREE.Vector3(tip-4,0,-R0+values.thickness);
+   }
+   solid.updateWorldMatrix(true,false);
+   anchor=solid.localToWorld(local);
+ }else{
+   anchor=kind==='hinge'?new THREE.Vector3(radius+R+0.5,0,values.depth+R+0.5):kind==='clamp'?new THREE.Vector3(0,-radius-4,values.depth/2):new THREE.Vector3(0,radius,values.depth/2);
+   group.updateWorldMatrix(true,false);group.localToWorld(anchor);
+ }
+ anchor.project(camera);
+
+ if(anchor.z>1||anchor.z< -1){hintMarker.hidden=true;return}
+ hintMarker.hidden=false;hintMarker.style.left=((anchor.x+1)*.5*view.clientWidth)+'px';hintMarker.style.top=((-anchor.y+1)*.5*view.clientHeight)+'px';
+}
+function animate(){requestAnimationFrame(animate);controls.update();updateHintMarker();renderer.render(scene,camera)}rebuild();resize();animate();
 </script></body></html>
